@@ -1,17 +1,17 @@
 # prompts.md — Quinde Blue · Tienda online de regalos personalizados
 
-Registro de los prompts utilizados con un asistente de IA (Claude, de Anthropic) para crear la documentación técnica del proyecto (Entrega 1), organizado según las secciones del [README](README.md).
+Registro de los prompts utilizados con un asistente de IA (Claude, de Anthropic) para crear la documentación técnica del proyecto (Entrega 1) y preparar el repositorio para trabajar con agentes de IA (Entrega 2), organizado según las secciones del [README](README.md).
 
 | Campo | Detalle |
 |---|---|
 | Autor | Andrés Parra S. |
 | Repositorio | [github.com/aparrauio/QBtienda](https://github.com/aparrauio/QBtienda) |
-| Periodo | 20 de octubre al 22 de noviembre de 2026 |
+| Periodo | 20 de octubre al 6 de diciembre de 2026 |
 | Herramienta | Claude, con herramientas de transcripción de audio, búsqueda web, navegador y edición de archivos |
 
 ## Proceso de creación
 
-El README se construyó en seis etapas:
+El README se construyó en siete etapas:
 
 1. **Descubrimiento:** se transcribió la entrevista con la dueña de la marca, que es la fuente de los requisitos.
 2. **Producto:** a partir de la transcripción se definieron el objetivo, las funcionalidades y la experiencia de usuario, y se analizó un sitio de referencia para la funcionalidad de cajas de regalo.
@@ -19,6 +19,7 @@ El README se construyó en seis etapas:
 4. **Cierre:** se completó la ficha del proyecto y se agregó el índice.
 5. **Ajustes tras la revisión:** se analizó de forma imparcial el feedback de la revisión de la Entrega 1. El autor decidió qué mejoras aceptar, y se aplicaron primero en la carpeta local del repositorio y luego con push a una rama nueva.
 6. **Ajuste de alcance de la v1:** el autor concentró la primera versión en lo esencial y movió a la fase 2 el visor 3D, "Crea tu propia caja" y el configurador de cajas. El documento se ajustó en todas sus secciones.
+7. **Entrega 2, configuración para agentes:** se crearon las instrucciones para los agentes de IA (`AGENTS.md`, `CLAUDE.md` y `docs/convenciones.md`) y el `.gitignore`. Una revisión de todo el historial frente al borrador detectó huecos, y el autor decidió incluir en la v1 la medición del embudo y el origen de cada pedido (F13).
 
 Desde la sección 3, cada sección se generó como **borrador aparte**. El autor la validaba y solo entonces se integraba al README. Las confirmaciones cortas de ese ciclo ("Está correcto, únelo al README") no se registran porque no generaron contenido nuevo.
 
@@ -49,6 +50,11 @@ Los prompts se numeran en orden cronológico y se transcriben textualmente.
 | | 1.2, 1.3, 2.1 a 2.6, 3, 4, 5, 6 y 7: alcance del MVP, transferencia primero, cabos sueltos, casos de precio compartidos y nombre `README.md` | P16 |
 | [10. Ajuste de alcance de la v1](#10-ajuste-de-alcance-de-la-v1) (varias secciones) | Resumen de las funcionalidades con el alcance vigente, sin modificar el documento | P17 |
 | | 0.3, 1.1, 1.2, 1.3, 2.1 a 2.6, 3, 4 (ejemplo sin cajas), 5 (historias 1 y 3), 6 (tickets QB-12 y QB-34) y 7 (PR 1 y PR 3) | P18 |
+| [11. Entrega 2: configuración para agentes](#11-entrega-2-configuración-para-agentes) (archivos nuevos y varias secciones) | Rama `feature/entrega-2-ap` | P19 |
+| | Borrador de `AGENTS.md`, `CLAUDE.md` y `.gitignore` | P20 |
+| | Revisión del historial frente al borrador, sin modificar el documento | P21 |
+| | `.gitignore` ampliado; F13 en 1.1, 1.2, 1.3, 2.2 a 2.6, 3, 4 y 6; `AGENTS.md` y `docs/convenciones.md` | P22 |
+| | Versión final de `AGENTS.md` | P23 |
 
 ---
 
@@ -339,3 +345,70 @@ todo esto pasa a fase 2. Toma esto en cuenta y ajusta el proyecto
 - **Base de datos y API:** el ticket QB-12 y la PR 1 dejaron de validar cajas y validan la personalización. El ejemplo de la API ya no incluye cajas y su total pasó a 4.400 centavos (3.826 de base imponible y 574 de IVA). Las tablas, columnas y valores ligados a las cajas y al visor 3D quedaron marcados como fase 2.
 
 Se validaron los diagramas Mermaid, la especificación OpenAPI y los enlaces del índice. Luego se escribieron los cambios en la carpeta local y se subieron a la rama `feature/ajustes-alcance`.
+
+---
+
+## 11. Entrega 2: configuración para agentes
+
+> **Archivos nuevos:** `AGENTS.md`, `CLAUDE.md`, `.gitignore` y `docs/convenciones.md` (P20 a P23). **Partes del README modificadas:** 1.1 (métrica de WhatsApp), 1.2 (F13 y alcance de la v1), 1.3 (aviso de consentimiento e indicadores por campaña), 2.2 (componente de analítica), 2.3, 2.4 (variables públicas de medición), 2.5 (CSP y medición con consentimiento), 2.6 (casos E2E de consentimiento), 3.1 y 3.2 (columna `pedidos.atribucion`), 4 (campo y esquema `atribucion`) y 6 (QB-12), todo en P22. P21 sirvió para revisar el borrador antes de decidir.
+
+#### Prompt 19 · Rama de trabajo
+
+```text
+crea una nueva rama para lo que haremos hoy, se llama feature/entrega-2-ap
+```
+
+**Qué generó:** la rama `feature/entrega-2-ap`, creada desde `main` en la carpeta local del repositorio.
+
+#### Prompt 20 · Borrador de AGENTS.md, CLAUDE.md y .gitignore
+
+```text
+Lo primero que haremos es escribir el archivo AGENTS.md, antes de escribirlo dame un borrador de máximo 40 líneas con estas secciones:
+- Proyecto:
+- Stack:
+- Estructura prevista:
+- Comandos:
+- Convenciones: (nombres del dominio en español, camelCase, rutas REST bajo /api)
+- Reglas: nunca leer ni modificar .env; nunca escribir credenciales en el código; ninguna funcionalidad se implementa sin una spec en docs/specs; ejecutar npm test antes de dar una tarea por terminada.
+Crea también CLAUDE.md con una sola línea: @AGENTS.md
+Y un .gitignore con node_modules/, .env y *.log.
+Revisa que el documento tenga menos de 40 líneas y que .env esté en el .gitignore.
+```
+
+**Qué generó:** un borrador de `AGENTS.md` con las seis secciones pedidas, tomado del README (stack, estructura de carpetas, comandos y convenciones). Se crearon `CLAUDE.md`, con la línea `@AGENTS.md`, y el `.gitignore`, y se comprobó que `.env` quedara ignorado.
+
+#### Prompt 21 · Revisión del historial frente al borrador
+
+```text
+Revisa nuevamente toda el historial del proyecto y compara contra el borrador propuesto, dime si encuentras algún hueco o algo importante que no esté registrado.
+```
+
+**Qué generó:** una lista de huecos, sin modificar ningún archivo. Entre ellos:
+- **Límites de alcance:** el borrador no decía qué funcionalidades son de fase 2 y no deben implementarse.
+- **Flujo de trabajo:** faltaba cómo trabajar un ticket (spec, tests primero, rama, PR) y que no se empieza una interfaz sin wireframes aprobados.
+- **Reglas del dominio:** claves secretas solo en el servidor, precio calculado en el servidor, RLS en toda tabla nueva, límites de Hostinger y sin imágenes de producto generadas con IA.
+- **`.gitignore`:** solo ignoraba `.env`, no sus variantes (`.env.local`, `.env.production`).
+- **Medición:** la campaña de Navidad mostró que la venta real ocurre en WhatsApp, y el README no medía los contactos ni el origen de los pedidos.
+
+Los detalles que no caben en `AGENTS.md` se propusieron para un archivo aparte, `docs/convenciones.md`.
+
+#### Prompt 22 · Decisiones sobre los huecos
+
+```text
+2: si
+11: incluye esto en la v1
+```
+
+**Qué generó:**
+- **`.gitignore` ampliado:** ignora `.env` y sus variantes, salvo `.env.example`, además de las carpetas de compilación, los reportes de tests y los logs.
+- **F13 · Analítica y atribución de ventas (v1):** GA4 y el píxel de Meta, cargados solo con el consentimiento del visitante (LOPDP); eventos del embudo, con el contacto por WhatsApp y el pedido creado como conversiones principales; los parámetros UTM de la visita se guardan en el pedido (`pedidos.atribucion`) y el mensaje de WhatsApp lleva una referencia de origen. Enviar las compras desde el servidor queda para la fase 2.
+- **Borradores:** `AGENTS.md` ajustado a 39 líneas, con los límites de la fase 2, cómo trabajar un ticket y las reglas nuevas, y `docs/convenciones.md` con specs, calidad, base de datos, seguridad, privacidad y registro de prompts. Se definió que `npm test` incluya los tests pgTAP.
+
+#### Prompt 23 · Versión final de AGENTS.md
+
+```text
+En agents.md quita esta línea: - GA4 y el píxel solo se cargan con consentimiento; nunca enviarles datos personales.
+Todo lo demas aprobado
+```
+
+**Qué generó:** la versión final de `AGENTS.md` (38 líneas), sin la regla de analítica, que sigue documentada en el README (F13 y 2.5). Se escribieron `AGENTS.md`, `docs/convenciones.md` y este registro en la carpeta local y se subieron a la rama `feature/entrega-2-ap`.

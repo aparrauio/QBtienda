@@ -112,6 +112,7 @@ Tienda online para **Quinde Blue**, marca ecuatoriana de regalos artesanales de 
 - Se cierran ventas directamente por la página web (hoy prácticamente no llegan por ahí).
 - Aumentan las compras repetidas de clientes que ya compraron en la web.
 - Baja el tiempo y el volumen de chat necesarios antes del pago.
+- Se conocen los contactos por WhatsApp y las ventas de cada campaña. En la campaña de Navidad 2026, la venta real ocurrió en WhatsApp y no en el carrito, así que la medición incluye ese canal (F13).
 
 ### **1.2. Características y funcionalidades principales:**
 
@@ -131,6 +132,7 @@ Cada funcionalidad responde a una necesidad que salió en la entrevista. La prio
 | F10 | Panel de administración | Gestión autónoma de productos y pedidos. | MVP (editor por bloques y configurador de cajas: fase 2) |
 | F11 | Sección "Detrás de la marca" | Generar confianza ("una persona detrás de la pantalla"). | MVP |
 | F12 | Crea tu propia caja de regalo | Las cajas de regalo hoy se cotizan pieza por pieza en el chat; Gaby quiere que "paguen por su lado". | Fase 2 |
+| F13 | Analítica y atribución de ventas | La venta real ocurre por WhatsApp (campaña de Navidad 2026): sin medir los contactos y el origen de cada pedido no se sabe qué campaña funciona. | MVP |
 | — | Realidad aumentada | "No me suena tanto." | Fuera de alcance |
 
 **Alcance del MVP (v1):** la primera versión se centra en el camino de compra: catálogo, ficha de producto, personalizador, checkout sin cuenta y un panel para gestionar productos y pedidos. El alcance se ajustó dos veces: tras la revisión de la Entrega 1 y, después, al concentrar la v1 en lo esencial. Pasan a la fase 2:
@@ -142,7 +144,7 @@ Cada funcionalidad responde a una necesidad que salió en la entrevista. La prio
 - el entorno de staging separado;
 - las promociones y los lanzamientos (F9).
 
-En pagos, primero se implementa la transferencia, que hoy concentra cerca del 90 % de las ventas, y después Payphone.
+En pagos, primero se implementa la transferencia, que hoy concentra cerca del 90 % de las ventas, y después Payphone. La v1 incluye además la medición del embudo y el origen de cada pedido (F13).
 
 #### F1. Catálogo curado por categorías
 - Catálogo acotado a **unos 20 productos** en **unas 4 categorías** (por ejemplo: cuadernos, álbumes, cajas de regalo, detalles en madera). La dueña considera que tiene demasiados productos y prefiere una selección.
@@ -197,7 +199,7 @@ En pagos, primero se implementa la transferencia, que hoy concentra cerca del 90
 - El configurador de cajas (productos habilitados, tamaños, diseños y tarjetas) llega en la fase 2, junto con F12.
 - Gestión de pedidos y cambio de estados.
 - Consulta de la base de clientes.
-- Indicadores básicos: pedidos por la web, ingresos y clientes recurrentes.
+- Indicadores básicos: pedidos por la web, ingresos, clientes recurrentes y pedidos y ventas por campaña (F13).
 
 #### F11. Sección "Detrás de la marca"
 - Historia de Gaby y del proceso artesanal (taller, manos, materiales).
@@ -243,6 +245,28 @@ El cliente arma una caja de regalo paso a paso: agrega productos, elige la caja 
 - Tarjeta con el logo del cliente para **regalos corporativos**, con un pedido mínimo de cajas.
 - **Cajas sugeridas** ya armadas por ocasión, que el cliente puede usar como punto de partida y modificar.
 
+#### F13. Analítica y atribución de ventas
+
+La campaña de Navidad 2026 en Meta (23 de noviembre al 4 de diciembre) mostró que la venta real ocurre en WhatsApp y no en el carrito: los dos pedidos atribuibles a los anuncios llegaron por chat, sin pasar por el checkout. Por eso la v1 mide el embudo completo, incluido el contacto por WhatsApp, y guarda el origen de cada pedido.
+
+- **Herramientas:** la propiedad de Google Analytics 4 y el píxel de Meta que la marca ya usa en sus campañas.
+- **Consentimiento primero (LOPDP):** en la primera visita, un aviso permite aceptar la medición o seguir solo con lo necesario. Hasta aceptar, GA4 funciona en modo de consentimiento denegado (Consent Mode v2) y el píxel de Meta no se carga.
+- **Eventos del embudo:**
+
+  | Momento | GA4 | Píxel de Meta |
+  |---|---|---|
+  | Ver una ficha de producto | `view_item` | `ViewContent` |
+  | Agregar al carrito | `add_to_cart` | `AddToCart` |
+  | Iniciar el checkout | `begin_checkout` | `InitiateCheckout` |
+  | Pedido creado (transferencia o Payphone) | `pedido_creado` (evento propio) | `Lead` |
+  | Pago con Payphone aprobado | `purchase` | `Purchase` |
+  | Clic en un botón de WhatsApp | `generate_lead` | `Contact` |
+
+- **Conversiones principales:** el contacto por WhatsApp y el pedido creado. `add_to_cart` es una señal secundaria.
+- **Origen de cada pedido:** al llegar a la tienda se guardan los parámetros UTM de la visita (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`) y la página de referencia. Viajan con el pedido y quedan en `pedidos.atribucion`, así que el panel muestra los pedidos y las ventas por campaña.
+- **Referencia en WhatsApp:** el mensaje prellenado de cada botón de WhatsApp incluye una referencia corta del origen, por ejemplo `Ref: IG-CAL`, derivada de `utm_campaign` y `utm_content`. Así cada chat se puede atribuir a su campaña aunque la venta se cierre fuera de la web.
+- **Fase 2:** enviar la compra desde el servidor (Measurement Protocol de GA4 y API de Conversiones de Meta), para que las transferencias aprobadas por Gaby cuenten como compras en ambas plataformas.
+
 ### **1.3. Diseño y experiencia de usuario:**
 
 > **Nota:** esta entrega es solo documentación. Las capturas de pantalla, los mockups y el videotutorial se agregarán cuando exista el prototipo. Mientras tanto, esta sección define los principios de diseño y el recorrido del usuario.
@@ -284,7 +308,7 @@ flowchart TD
 
 #### Pantalla por pantalla
 
-1. **Inicio:** mensaje de marca (regalos de diseño propio, hechos a mano en Quito), acceso directo a las ~4 categorías, productos destacados y un bloque breve "Detrás de la marca" con Gaby.
+1. **Inicio:** mensaje de marca (regalos de diseño propio, hechos a mano en Quito), acceso directo a las ~4 categorías, productos destacados y un bloque breve "Detrás de la marca" con Gaby. En la primera visita aparece el aviso de consentimiento de medición (F13).
 2. **Categoría:** cuadrícula limpia de productos con foto, nombre y precio base. Sin filtros complejos, porque el catálogo es pequeño.
 3. **Ficha de producto:** galería de fotos y videos propios, descripción, materiales, tiempos de elaboración y preguntas frecuentes, con un llamado claro a "Personalizar".
 4. **Exploración interactiva:** visor con una secuencia de fotos para hojear el cuaderno, ver el tipo de hojas o el interior de una caja de regalo. Responde antes de comprar las preguntas que hoy llegan por chat.
@@ -301,7 +325,7 @@ flowchart TD
 3. **Catálogo:** alta y edición de productos, modelos base, opciones de personalización, contenido multimedia (fotos y videos) y la ficha de cada producto, completada desde un formulario.
 4. **Clientes:** base de clientes con historial de compras. La importación de la lista existente llega en la fase 2.
 5. **Promociones (fase 2):** creación de cupones y lanzamientos exclusivos para clientes recurrentes.
-6. **Indicadores:** pedidos web, ingresos y porcentaje de clientes recurrentes.
+6. **Indicadores:** pedidos web, ingresos, porcentaje de clientes recurrentes y pedidos y ventas por campaña, según el origen guardado en cada pedido.
 
 #### Material visual
 
@@ -419,6 +443,7 @@ Las restricciones del proyecto son: JavaScript/TypeScript de punta a punta, Supa
 | **Tareas programadas** | `pg_cron` y `pg_net` en Supabase | Liberar pedidos sin pago, recordatorios, segmentación del CRM, webhooks de revalidación. |
 | **Pasarela de pago** | Payphone, Cajita de Pagos + API de confirmación | Cobro con tarjeta o saldo Payphone sin salir de la tienda. |
 | **Correo transaccional** | SMTP de Hostinger con Nodemailer | Confirmación de pedido, cambios de estado y enlace de seguimiento. |
+| **Analítica** | Google Analytics 4 (con Consent Mode v2) y píxel de Meta | Eventos del embudo, contactos por WhatsApp y atribución por campaña (F13). Solo se activan con el consentimiento del visitante. |
 
 #### Tienda (Astro)
 
@@ -502,7 +527,7 @@ QBtienda/
 │   │   │   ├── components/        # Componentes Astro estáticos (cabecera, tarjetas, pie)
 │   │   │   ├── layouts/           # Plantillas de página
 │   │   │   ├── lib/               # Clientes de Supabase (servidor y navegador),
-│   │   │   │                      # Payphone, correo, caché
+│   │   │   │                      # Payphone, correo, caché, analítica
 │   │   │   ├── stores/            # Estado del carrito y de la personalización (nanostores)
 │   │   │   ├── middleware.ts      # Cabeceras de seguridad y límite de solicitudes
 │   │   │   └── styles/            # Tailwind y tokens de marca
@@ -595,6 +620,7 @@ flowchart LR
 | `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID` | Servidor de la tienda | El token también lo usa la Cajita por diseño de Payphone, y está restringido al dominio registrado. |
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` | Servidor de la tienda | **No.** |
 | `REVALIDATE_SECRET` y `PREVIEW_SECRET` | Servidor de la tienda y Supabase | **No.** |
+| `PUBLIC_GA4_ID` y `PUBLIC_META_PIXEL_ID` | Tienda | Sí. Son identificadores públicos de medición, no credenciales. |
 
 #### Respaldos
 
@@ -662,7 +688,7 @@ flowchart LR
 
 - **Validación en cliente y servidor** con los mismos esquemas Zod del paquete compartido (checkout, dirección, personalización, contenido de las fichas).
 - **Protección contra bots:** Cloudflare Turnstile en el checkout. Se suman límites de solicitudes por IP en los endpoints `/api` y los límites propios de Supabase Auth.
-- **Cabeceras de seguridad** desde el middleware de Astro: Content Security Policy (que solo permite los dominios de Supabase y Payphone), HSTS, `X-Content-Type-Options` y `frame-ancestors` (para que la tienda no se pueda incrustar en sitios ajenos).
+- **Cabeceras de seguridad** desde el middleware de Astro: Content Security Policy (que solo permite los dominios de Supabase, Payphone, Google Analytics y Meta), HSTS, `X-Content-Type-Options` y `frame-ancestors` (para que la tienda no se pueda incrustar en sitios ajenos).
 - **HTTPS obligatorio** con el certificado SSL de Hostinger, que además es requisito de Payphone.
 - **Auditoría:** un trigger registra quién cambió qué y cuándo en productos, precios, pedidos y cupones.
 - **Dependencias:** Dependabot y `npm audit` en la CI.
@@ -674,6 +700,7 @@ flowchart LR
   - política de privacidad visible;
   - función en el panel para anonimizar a un cliente que lo solicite.
 - **Datos mínimos:** el checkout pide solo lo necesario para entregar el pedido.
+- **Medición con consentimiento:** GA4 y el píxel de Meta se activan solo si el visitante acepta la medición. A ninguna de las dos plataformas se envían nombres, correos ni teléfonos.
 
 ### **2.6. Tests**
 
@@ -684,7 +711,7 @@ flowchart LR
 | **Unitarios** | Vitest | Motor de precios y esquemas del paquete compartido. | Un producto con modelo base y dos opciones con recargo suma el total correcto. Una opción de texto que supera su límite no pasa la validación. El IVA se redondea igual que en la base de datos. |
 | **Base de datos y RLS** | pgTAP (`supabase test db`) | Reglas de acceso y funciones SQL. | Un visitante no ve productos en borrador. Una sesión sin MFA no puede modificar productos. `crear_pedido()` ignora un precio manipulado desde el cliente y devuelve los totales de cada caso del archivo compartido. `registrar_pago()` rechaza un monto distinto al del pedido y un segundo pago del mismo pedido. |
 | **Integración de endpoints** | Vitest; la API de Payphone se simula con MSW | Flujo de pedido, comprobante y pago en el servidor. | Comprobante válido: el pedido pasa a "pago en revisión". Archivo de un tipo no permitido: 415. Pago con Payphone aprobado: el pedido pasa a "pagado" y se envía el correo. Pago cancelado (`statusCode` 2): el pedido sigue pendiente. Error de red al confirmar: se muestra "pago no completado". |
-| **Extremo a extremo** | Playwright, en escritorio y móvil | Recorridos completos. | Compra como invitado con transferencia y carga de comprobante. Compra con Payphone en modo de pruebas. Personalizar un producto y agregarlo al carrito, con la barra de compra fija en móvil. Gaby publica una ficha en el panel y aparece en la tienda. |
+| **Extremo a extremo** | Playwright, en escritorio y móvil | Recorridos completos. | Compra como invitado con transferencia y carga de comprobante. Compra con Payphone en modo de pruebas. Personalizar un producto y agregarlo al carrito, con la barra de compra fija en móvil. Gaby publica una ficha en el panel y aparece en la tienda. Sin consentimiento no se cargan GA4 ni el píxel; con consentimiento se envían `view_item` y `add_to_cart`, y el botón de WhatsApp lleva la referencia de origen. |
 | **Rendimiento y accesibilidad** | Lighthouse CI | Presupuestos en cada pull request. | LCP menor a 2,5 s en móvil en la ficha de producto, puntaje de accesibilidad de 90 o más y un presupuesto de JavaScript por página. |
 
 **Casos de precio compartidos.** El precio se calcula en dos lenguajes: TypeScript para la pantalla y SQL para el cobro. Para que nunca difieran, los casos se escriben primero en `packages/shared/fixtures/casos-precio.json`. Cada caso tiene la entrada (productos, personalización, envío y configuración de IVA) y los totales esperados, incluidos los casos límite de redondeo del IVA.
@@ -1038,6 +1065,7 @@ erDiagram
         date fecha_entrega_deseada
         text notas_cliente "max 500"
         jsonb datos_facturacion "NULL = consumidor final"
+        jsonb atribucion "UTM y referencia de origen"
         uuid cupon_id FK
         int subtotal_centavos "NOT NULL"
         int descuento_centavos "DEFAULT 0"
@@ -1463,6 +1491,7 @@ stateDiagram-v2
 | `fecha_entrega_deseada` | `date` | CHECK ≥ fecha del pedido | Opcional, útil para regalos con fecha. |
 | `notas_cliente` | `text` | CHECK longitud ≤ 500 | Detalles adicionales del pedido. |
 | `datos_facturacion` | `jsonb` | | Tipo y número de identificación, razón social y correo para la factura. `NULL` significa consumidor final, así que no se agregan campos al checkout si el cliente no los necesita. |
+| `atribucion` | `jsonb` | | Origen de la visita que terminó en el pedido: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` y página de referencia (F13). `NULL` si llegó sin parámetros. |
 | `cupon_id` | `uuid` | FK → `cupones.id` | Cupón aplicado. Se agrega con las promociones de la fase 2. |
 | `subtotal_centavos` | `int` | NOT NULL, CHECK ≥ 0 | Suma de las líneas. |
 | `descuento_centavos` | `int` | NOT NULL, DEFAULT 0, CHECK ≥ 0 | Descuento del cupón. Siempre 0 en el MVP. |
@@ -1725,6 +1754,11 @@ paths:
                     fecha_entrega_deseada: "2026-12-18"
                   metodo_pago: payphone
                   facturacion: null
+                  atribucion:
+                    utm_source: instagram
+                    utm_medium: paid
+                    utm_campaign: navidad_calendarios_2026
+                    utm_content: reel
                   total_mostrado_centavos: 4400
                   turnstile_token: 0.AbCdEfGhIjKlMnOpQrStUvWxYz
       responses:
@@ -2016,6 +2050,8 @@ components:
             - $ref: '#/components/schemas/Facturacion'
             - type: 'null'
           description: '`null` significa consumidor final.'
+        atribucion:
+          $ref: '#/components/schemas/Atribucion'
         total_mostrado_centavos:
           type: integer
           minimum: 0
@@ -2154,6 +2190,30 @@ components:
             required: [es_regalo]
           then:
             required: [destinatario]
+
+    Atribucion:
+      type: object
+      additionalProperties: false
+      description: >
+        Origen de la visita, capturado al llegar a la tienda. Se guarda en el pedido para
+        atribuir las ventas por campaña (F13). Todos los campos son opcionales.
+      properties:
+        utm_source:
+          type: string
+          maxLength: 100
+        utm_medium:
+          type: string
+          maxLength: 100
+        utm_campaign:
+          type: string
+          maxLength: 100
+        utm_content:
+          type: string
+          maxLength: 100
+        referrer:
+          type: string
+          maxLength: 500
+          description: Página de referencia, sin parámetros de consulta.
 
     Facturacion:
       type: object
@@ -2837,7 +2897,7 @@ packages/shared/src/database.types.ts                        # regenerado con su
    6. **Totales:** subtotal, descuento (siempre 0 en el MVP; los cupones llegan en la fase 2), envío y total. Si los precios incluyen IVA: `base = round(total / (1 + tasa / 100))` e `iva = total − base`.
    7. **Precio cambiado:** si viene `total_mostrado_centavos` y no coincide con el total calculado, cancelar con `PRECIO_CAMBIADO`, indicando ambos valores.
    8. **Stock:** bloquear las filas con `select … for update` y descontar el stock de los productos que lo controlan.
-   9. **Insertar:** crear el pedido con el código `'QB-' || año || '-' || lpad(nextval('pedido_codigo_seq')::text, 6, '0')` y `expira_en` según el método de pago. Luego las líneas y sus opciones, todo con copias de nombres y precios.
+   9. **Insertar:** crear el pedido con el código `'QB-' || año || '-' || lpad(nextval('pedido_codigo_seq')::text, 6, '0')` con `expira_en` según el método de pago y con la atribución recibida. Luego las líneas y sus opciones, todo con copias de nombres y precios.
    10. **Respuesta:** devolver un `jsonb` con `codigo`, `token_publico`, `estado`, `expira_en`, `totales` y los parámetros de pago (sección 4, `PedidoCreado`).
 
 3. **Errores de negocio:** se lanzan con `raise exception using errcode = 'P0001', message = '<CODIGO>', detail = '<json>'`. El BFF traduce `message` al código de error de la API y `detail` al arreglo `detalles`. Códigos: `PRODUCTO_NO_DISPONIBLE`, `CIUDAD_SIN_COBERTURA`, `PRECIO_CAMBIADO` y `VALIDACION`.
